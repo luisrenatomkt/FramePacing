@@ -1,0 +1,8 @@
+[{
+  "modid": "framepacing",
+  "name": "FramePacing",
+  "description": "Frame pacing automático para o limite de FPS do Minecraft.",
+  "version": "${version}",
+  "mcversion": "1.8.9",
+  "authorList": []
+}]
