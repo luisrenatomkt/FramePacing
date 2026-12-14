@@ -1,0 +1,48 @@
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Java 8 compila o mod; Java 17 (o último listado) executa o Gradle.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.8"
+
+      - name: Testar o agendador
+        run: |
+          mkdir -p /tmp/test
+          "$JAVA_HOME_8_X64/bin/javac" -d /tmp/test \
+            src/main/java/com/framepacing/pacing/FrameScheduler.java \
+            src/test/java/com/framepacing/pacing/FrameSchedulerTest.java
+          "$JAVA_HOME_8_X64/bin/java" -cp /tmp/test com.framepacing.pacing.FrameSchedulerTest
+
+      - name: Compilar
+        run: gradle build --no-daemon --stacktrace
+
+      - name: Verificar o JAR
+        run: |
+          JAR=build/libs/FramePacing-1.0.jar
+          test -f "$JAR"
+          unzip -l "$JAR" | grep com/framepacing/core/FramePacingTransformer.class
+          unzip -l "$JAR" | grep com/framepacing/pacing/FramePacingHooks.class
+          unzip -p "$JAR" META-INF/MANIFEST.MF | grep FMLCorePlugin
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FramePacing-1.0
+          path: build/libs/FramePacing-1.0.jar
+          if-no-files-found: error
